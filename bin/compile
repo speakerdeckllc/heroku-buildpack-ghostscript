@@ -1,7 +1,7 @@
 #!/bin/bash
 # bin/compile <build-dir> <cache-dir>
 
-set -e
+set -eo pipefail
 
 BUILD_DIR=$1
 CACHE_DIR=$2
@@ -14,7 +14,8 @@ arrow() {
   sed -u 's/^/-----> /'
 }
 
-GS_VERSION="10.08.0"
+GS_VERSION="10.08.1"
+GS_SHA256="a5e504299d3a605b86d7306d73f8be37a4531a492de2bccc22f4c3ff3b1c6594"
 echo "Installing Ghostscript $GS_VERSION using build directory $BUILD_DIR" | arrow
 
 GS_VENDOR="$BUILD_DIR/vendor/ghostscript"
@@ -28,7 +29,9 @@ else
   PACKAGE="https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs${GS_VERSION//./}/ghostscript-$GS_VERSION.tar.gz"
 
   GS_BUILD_DIR=$(mktemp -d)
-  curl -sL $PACKAGE | tar xzf - -C $GS_BUILD_DIR 2>&1 | indent
+  curl -fsSL "$PACKAGE" -o "$GS_BUILD_DIR/ghostscript.tar.gz"
+  echo "$GS_SHA256  $GS_BUILD_DIR/ghostscript.tar.gz" | sha256sum -c - 2>&1 | indent
+  tar xzf "$GS_BUILD_DIR/ghostscript.tar.gz" -C "$GS_BUILD_DIR" 2>&1 | indent
 
   echo "Compiling Ghostscript $GS_VERSION (this may take a few minutes)" | indent
   cd "$GS_BUILD_DIR/ghostscript-$GS_VERSION"
