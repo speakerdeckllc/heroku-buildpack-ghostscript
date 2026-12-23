@@ -1,6 +1,6 @@
 # Heroku Buildpack for Ghostscript
 
-Currently installs Ghostscript 10.08.0 on Heroku Cedar.
+Currently installs Ghostscript 10.08.1 on Heroku Cedar.
 
 ## Install
 
